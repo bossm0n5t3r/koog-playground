@@ -9,8 +9,7 @@ class WeatherToolSet : ToolSet {
     @Tool
     @LLMDescription("Get the current weather for a location")
     fun getWeather(
-        @LLMDescription("The city and state/country")
-        location: String,
+        @LLMDescription("The city and state/country") location: String,
     ): String {
         // In a real implementation, you would call a weather API
         return "The weather in $location is sunny and 72°F"

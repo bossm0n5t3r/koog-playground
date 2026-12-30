@@ -2,9 +2,10 @@ package me.bossm0n5t3r.api
 
 import ai.koog.agents.core.agent.AIAgent
 import ai.koog.agents.core.tools.ToolRegistry
-import ai.koog.agents.ext.tool.SayToUser
+import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
-import ai.koog.prompt.executor.llms.all.simpleOpenAIExecutor
+import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
+import me.bossm0n5t3r.tools.SayToUser
 import me.bossm0n5t3r.utils.executeWithTitle
 
 class SingleApi(
@@ -23,7 +24,7 @@ class SingleApi(
     suspend fun createSingleRunAgentAndRun() {
         val agent =
             AIAgent(
-                promptExecutor = simpleOpenAIExecutor(openAIApiKey),
+                promptExecutor = MultiLLMPromptExecutor(OpenAILLMClient(openAIApiKey)),
                 systemPrompt = "You are a code assistant. Provide concise code examples.",
                 llmModel = OpenAIModels.Chat.GPT4o,
             )
@@ -32,16 +33,15 @@ class SingleApi(
     }
 
     suspend fun configureAgentUsingTools() {
-        val toolRegistry =
-            ToolRegistry {
-                tools(
-                    listOf(SayToUser),
-                )
-            }
+        val toolRegistry = ToolRegistry {
+            tools(
+                listOf(SayToUser),
+            )
+        }
 
         val agent =
             AIAgent(
-                promptExecutor = simpleOpenAIExecutor(openAIApiKey),
+                promptExecutor = MultiLLMPromptExecutor(OpenAILLMClient(openAIApiKey)),
                 toolRegistry = toolRegistry,
                 systemPrompt = "You are a helpful assistant. Answer user questions concisely.",
                 llmModel = OpenAIModels.Chat.GPT4o,

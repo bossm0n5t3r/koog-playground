@@ -5,16 +5,16 @@ import ai.koog.prompt.llm.LLMProvider
 import ai.koog.prompt.llm.LLModel
 
 object LLModels {
-    val QWEN_2_5_7B =
+    val QWEN_3_5_0_8B =
         LLModel(
             provider = LLMProvider.Ollama,
-            id = "qwen2.5:7b",
+            id = "qwen3.5:0.8b",
             capabilities =
                 listOf(
                     LLMCapability.Temperature,
                     LLMCapability.Schema.JSON.Basic,
                     LLMCapability.Tools,
                 ),
-            contextLength = 32_768,
+            contextLength = 262_144,
         )
 }

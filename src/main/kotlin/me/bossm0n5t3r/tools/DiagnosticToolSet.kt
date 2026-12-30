@@ -9,8 +9,7 @@ class DiagnosticToolSet : ToolSet {
     @Tool
     @LLMDescription("Run diagnostic on a device to check its status and identify any issues")
     fun runDiagnostic(
-        @LLMDescription("The ID of the device to diagnose")
-        deviceId: String,
+        @LLMDescription("The ID of the device to diagnose") deviceId: String,
         @LLMDescription("Additional information for the diagnostic (optional)")
         additionalInfo: String = "",
     ): String {
@@ -21,8 +20,7 @@ class DiagnosticToolSet : ToolSet {
     @Tool
     @LLMDescription("Analyze an error code to determine its meaning and possible solutions")
     fun analyzeError(
-        @LLMDescription("The error code to analyze (e.g., 'E1001')")
-        errorCode: String,
+        @LLMDescription("The error code to analyze (e.g., 'E1001')") errorCode: String,
     ): String {
         // Implementation
         return "Analysis of error code $errorCode"

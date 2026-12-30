@@ -1,12 +1,20 @@
 package me.bossm0n5t3r.a2a
 
+import ai.koog.a2a.consts.A2AVersions
 import ai.koog.a2a.model.AgentCapabilities
 import ai.koog.a2a.model.AgentCard
+import ai.koog.a2a.model.AgentInterface
 import ai.koog.a2a.model.AgentSkill
 import ai.koog.a2a.model.TransportProtocol
 import ai.koog.a2a.server.A2AServer
-import ai.koog.a2a.transport.server.jsonrpc.http.HttpJSONRPCServerTransport
+import ai.koog.a2a.transport.jsonrpc.JsonRpcServerTransport
+import ai.koog.a2a.transport.server.jsonrpc.http.a2aAgentCardRoute
+import ai.koog.a2a.transport.server.jsonrpc.http.a2aJsonRpcTransportRoute
+import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.routing.routing
+import io.ktor.server.sse.SSE
 
 const val PORT = 9999
 const val ECHO_AGENT_PATH = "/agent"
@@ -18,16 +26,19 @@ class SimpleA2AServer {
             name = "IO Assistant",
             description = "AI agent specialized in input modification",
             version = "2.1.0",
-            protocolVersion = "0.3.0",
-            // Communication Settings
-            url = "http://localhost:$PORT$ECHO_AGENT_PATH",
-            preferredTransport = TransportProtocol.JSONRPC,
+            supportedInterfaces =
+                listOf(
+                    AgentInterface(
+                        url = "http://localhost:$PORT$ECHO_AGENT_PATH",
+                        protocolBinding = TransportProtocol.JSONRPC,
+                        protocolVersion = A2AVersions.CURRENT_VERSION,
+                    ),
+                ),
             // Capabilities Declaration
             capabilities =
                 AgentCapabilities(
                     streaming = true, // Support real-time responses
                     pushNotifications = true, // Send async notifications
-                    stateTransitionHistory = true, // Maintain a task history
                 ),
             // Content Type Support
             defaultInputModes = listOf("text/plain", "text/markdown", "image/jpeg"),
@@ -51,16 +62,16 @@ class SimpleA2AServer {
         )
 }
 
-suspend fun main() {
-    // HTTP JSON-RPC transport
+fun main() {
     val server = SimpleA2AServer()
-    val transport = HttpJSONRPCServerTransport(server.server)
-    transport.start(
-        engineFactory = CIO,
-        port = PORT,
-        path = ECHO_AGENT_PATH,
-        wait = true,
-        agentCard = server.agentCard,
-        agentCardPath = ECHO_AGENT_CARD_PATH,
-    )
+    val transport = JsonRpcServerTransport(server.server)
+
+    embeddedServer(CIO, port = PORT) {
+            install(SSE)
+            routing {
+                a2aJsonRpcTransportRoute(ECHO_AGENT_PATH, transport)
+                a2aAgentCardRoute(ECHO_AGENT_CARD_PATH, server.agentCard)
+            }
+        }
+        .start(wait = true)
 }

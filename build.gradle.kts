@@ -1,11 +1,12 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlinx.serialization)
-    alias(libs.plugins.ktlint)
+    alias(libs.plugins.ktfmt)
     application
 }
 
 group = "me.bossm0n5t3r"
+
 version = "1.0-SNAPSHOT"
 
 application {
@@ -22,6 +23,9 @@ repositories {
 
 dependencies {
     implementation(libs.koog.agents)
+    implementation(libs.prompt.executor.google.client)
+    implementation(libs.agents.mcp)
+    implementation(libs.agents.mcp.server)
     implementation(libs.a2a.server)
     implementation(libs.a2a.client)
     implementation(libs.a2a.transport.server.jsonrpc.http)
@@ -33,10 +37,13 @@ dependencies {
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.kotlinx.serialization.json)
+
+    implementation(libs.kotlinx.coroutines.core)
+    testImplementation(libs.kotlinx.coroutines.test)
+
     implementation(libs.logback.classic)
 
     testImplementation(libs.kotlin.test.junit5)
-    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.koog.agents.test)
     testImplementation(libs.mockk)
 }
@@ -47,15 +54,10 @@ tasks.test {
 
 kotlin {
     jvmToolchain(
-        libs.versions.jdk
-            .get()
-            .toInt(),
+        libs.versions.jdk.get().toInt(),
     )
 }
 
-ktlint {
-    version.set(
-        libs.versions.pinterest.ktlint
-            .get(),
-    )
+ktfmt {
+    kotlinLangStyle()
 }

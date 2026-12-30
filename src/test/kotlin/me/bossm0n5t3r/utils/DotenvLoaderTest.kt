@@ -1,8 +1,8 @@
 package me.bossm0n5t3r.utils
 
-import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import org.junit.jupiter.api.Test
 
 class DotenvLoaderTest {
     private val testEnvPath = "src/test/resources/.env.test"

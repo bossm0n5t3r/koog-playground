@@ -1,28 +1,34 @@
 package me.bossm0n5t3r.agent
 
 import ai.koog.agents.core.agent.AIAgent
-import ai.koog.prompt.executor.llms.all.simpleOllamaAIExecutor
+import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
+import ai.koog.prompt.executor.ollama.client.OllamaClient
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import me.bossm0n5t3r.LOGGER
-import me.bossm0n5t3r.utils.LLModels.QWEN_2_5_7B
+import me.bossm0n5t3r.utils.LLModels.QWEN_3_5_0_8B
 
 class OllamaAgentSample {
     suspend fun run() {
-        LOGGER.info("Starting OllamaAgentSample with qwen2.5:7b model using OpenAI compatible API...")
+        LOGGER.info(
+            "Starting OllamaAgentSample with qwen3.5:0.8b model using Ollama native API...",
+        )
 
         val agent =
             AIAgent(
-                // Ollama often provides an OpenAI-compatible endpoint at http://localhost:11434/v1
-                // We use the API key to construct the executor.
-                promptExecutor = simpleOllamaAIExecutor(),
-                systemPrompt = "You are a helpful assistant. Answer user questions concisely in Korean.",
-                llmModel = QWEN_2_5_7B,
+                // Use Ollama's native API at http://localhost:11434
+                promptExecutor = MultiLLMPromptExecutor(OllamaClient()),
+                systemPrompt =
+                    "You are a helpful assistant. Answer user questions concisely in Korean.",
+                llmModel = QWEN_3_5_0_8B,
             )
 
-        println("Ollama (qwen2.5:7b) 에이전트에게 질문을 입력하세요 (종료하려면 'exit' 입력):")
+        println("Ollama (qwen3.5:0.8b) 에이전트에게 질문을 입력하세요 (종료하려면 'exit' 입력):")
 
         while (true) {
             print("User: ")
-            val userInput = readlnOrNull() ?: ""
+            val userInput = readlnOrNull() ?: break
             if (userInput.lowercase() == "exit") break
             if (userInput.isBlank()) continue
 
@@ -30,8 +36,11 @@ class OllamaAgentSample {
                 val result = agent.run(userInput)
                 println("\nAgent: $result\n")
             } catch (e: Exception) {
+                if (e is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
                 LOGGER.error("Ollama 에이전트 실행 중 오류 발생: ${e.message}")
-                println("오류가 발생했습니다. Ollama가 로컬에서 실행 중인지, qwen2.5:7b 모델이 다운로드되어 있는지 확인해주세요.")
+                println("오류가 발생했습니다. Ollama가 로컬에서 실행 중인지, qwen3.5:0.8b 모델이 다운로드되어 있는지 확인해주세요.")
                 break
             }
         }

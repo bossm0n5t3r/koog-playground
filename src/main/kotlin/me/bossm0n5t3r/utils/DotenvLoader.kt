@@ -20,7 +20,11 @@ object DotenvLoader {
                     val parts = trimmedLine.split("=", limit = 2)
                     if (parts.size == 2) {
                         val key = parts[0].trim()
-                        val value = parts[1].trim().removeSurrounding("\"", "\"").removeSurrounding("'", "'")
+                        val value =
+                            parts[1]
+                                .trim()
+                                .removeSurrounding("\"", "\"")
+                                .removeSurrounding("'", "'")
                         put(key, value)
                     }
                 }

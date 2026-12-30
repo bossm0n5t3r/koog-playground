@@ -3,66 +3,66 @@ package me.bossm0n5t3r.a2a
 import ai.koog.a2a.client.A2AClient
 import ai.koog.a2a.client.UrlAgentCardResolver
 import ai.koog.a2a.model.Message
-import ai.koog.a2a.model.MessageSendParams
 import ai.koog.a2a.model.Role
-import ai.koog.a2a.model.TaskEvent
+import ai.koog.a2a.model.SendMessageRequest
+import ai.koog.a2a.model.Task
 import ai.koog.a2a.model.TextPart
-import ai.koog.a2a.transport.Request
-import ai.koog.a2a.transport.client.jsonrpc.http.HttpJSONRPCClientTransport
-import kotlin.uuid.ExperimentalUuidApi
+import ai.koog.a2a.model.TransportProtocol
+import ai.koog.a2a.transport.client.jsonrpc.http.HttpJsonRpcClientTransport
+import ai.koog.a2a.validation.hasMajorVersion
 import kotlin.uuid.Uuid
 
 class SimpleA2AClient {
-    // HTTP JSON-RPC transport
-    val transport =
-        HttpJSONRPCClientTransport(
-            url = "http://localhost:$PORT$ECHO_AGENT_PATH",
-        )
+    suspend fun createClient(): A2AClient {
+        // Discover the agent
+        val agentCard =
+            UrlAgentCardResolver(
+                    baseUrl = "http://localhost:$PORT",
+                    path = ECHO_AGENT_CARD_PATH,
+                )
+                .use { it.resolve() }
 
-    // Agent card resolver
-    val agentCardResolver =
-        UrlAgentCardResolver(
-            baseUrl = "http://localhost:$PORT",
-            path = ECHO_AGENT_CARD_PATH,
-        )
+        // Pick the first JSON-RPC interface of protocol version 1.x
+        val agentInterface =
+            agentCard.supportedInterfaces.first { (val protocolBinding, val protocolVersion) ->
+                protocolBinding == TransportProtocol.JSONRPC &&
+                    hasMajorVersion(protocolVersion, major = 1)
+            }
 
-    // Create client
-    val client = A2AClient(transport, agentCardResolver)
+        // HTTP JSON-RPC transport
+        val transport = HttpJsonRpcClientTransport(agentInterface)
+
+        // Create client
+        return A2AClient(agentCard, transport)
+    }
 }
 
-@OptIn(ExperimentalUuidApi::class)
 suspend fun main() {
-    val client = SimpleA2AClient().client
-    // Connect and retrieve agent capabilities
-    client.connect()
-    val agentCard = client.cachedAgentCard()
+    SimpleA2AClient().createClient().use { client ->
+        (val name, val capabilities) = client.card
 
-    println("Connected to: ${agentCard.name}")
-    println("Supports streaming: ${agentCard.capabilities.streaming}")
+        println("Connected to: $name")
+        println("Supports streaming: ${capabilities.streaming}")
 
-    val message =
-        Message(
-            messageId = Uuid.generateV7().toHexString(),
-            role = Role.User,
-            parts = listOf(TextPart("Hello, agent!")),
-            contextId = "conversation-1",
-        )
+        val message =
+            Message(
+                messageId = Uuid.generateV7().toHexString(),
+                role = Role.ROLE_USER,
+                parts = listOf(TextPart("Hello, agent!")),
+                contextId = "conversation-1",
+            )
 
-    val request = Request(data = MessageSendParams(message))
-    val response = client.sendMessage(request)
+        val request = SendMessageRequest(message = message)
+        // Handle response
+        when (val response = client.sendMessage(request)) {
+            is Message -> {
+                val text = response.parts.filterIsInstance<TextPart>().joinToString { it.text }
+                println(text)
+            }
 
-    // Handle response
-    when (val event = response.data) {
-        is Message -> {
-            val text =
-                event.parts
-                    .filterIsInstance<TextPart>()
-                    .joinToString { it.text }
-            print(text) // Stream partial responses
-        }
-
-        is TaskEvent -> {
-            println("\nTask completed: $event")
+            is Task -> {
+                println("Task completed: ${response.status.state}")
+            }
         }
     }
 }

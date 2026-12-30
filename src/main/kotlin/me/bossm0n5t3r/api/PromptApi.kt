@@ -1,12 +1,12 @@
 package me.bossm0n5t3r.api
 
-import ai.koog.prompt.dsl.Prompt
+import ai.koog.prompt.Prompt
 import ai.koog.prompt.dsl.prompt
 import ai.koog.prompt.executor.clients.google.GoogleLLMClient
 import ai.koog.prompt.executor.clients.google.GoogleModels
 import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
-import ai.koog.prompt.executor.llms.all.simpleOpenAIExecutor
+import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.prompt.params.LLMParams
 import me.bossm0n5t3r.utils.executeWithTitle
 
@@ -34,13 +34,14 @@ class PromptApi(
     suspend fun executePrompt(
         openAILLMClient: OpenAILLMClient,
         prompt: Prompt,
-    ) = openAILLMClient.execute(
-        prompt = prompt,
-        model = OpenAIModels.Chat.GPT4o, // You can choose different models
-    )
+    ) =
+        openAILLMClient.execute(
+            prompt = prompt,
+            model = OpenAIModels.Chat.GPT4o, // You can choose different models
+        )
 
-    suspend fun executePromptUsingSimpleOpenAIExecutor(prompt: Prompt): String {
-        val promptExecutor = simpleOpenAIExecutor(openAIApiKey)
+    suspend fun executePromptUsingOpenAIExecutor(prompt: Prompt): String {
+        val promptExecutor = MultiLLMPromptExecutor(OpenAILLMClient(openAIApiKey))
 
         // Execute a prompt
         val response =
@@ -49,13 +50,13 @@ class PromptApi(
                 model = OpenAIModels.Chat.GPT4o,
             )
 
-        return response.joinToString { it.content }
+        return response.textContent()
     }
 
     suspend fun executePrompt(
         googleLLMClient: GoogleLLMClient,
         prompt: Prompt,
-    ) = googleLLMClient.execute(prompt, GoogleModels.Gemini2_0Flash001)
+    ) = googleLLMClient.execute(prompt, GoogleModels.Gemini2_5Flash)
 
     suspend fun run() {
         val prompt = createPrompt()
@@ -72,10 +73,10 @@ class PromptApi(
             println(googleAIResponse)
         }
 
-        // single provider executor
-        executeWithTitle("Simple OpenAI Executor Response") {
-            val responseFromSingleProviderExecutor = executePromptUsingSimpleOpenAIExecutor(prompt)
-            println(responseFromSingleProviderExecutor)
+        // OpenAI executor
+        executeWithTitle("OpenAI Executor Response") {
+            val responseFromOpenAIExecutor = executePromptUsingOpenAIExecutor(prompt)
+            println(responseFromOpenAIExecutor)
         }
     }
 }

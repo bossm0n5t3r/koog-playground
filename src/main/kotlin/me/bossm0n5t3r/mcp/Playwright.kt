@@ -3,21 +3,25 @@ package me.bossm0n5t3r.mcp
 import ai.koog.agents.core.agent.AIAgent
 import ai.koog.agents.core.tools.ToolRegistry
 import ai.koog.agents.mcp.McpToolRegistryProvider
-import ai.koog.prompt.executor.clients.google.GoogleModels
-import ai.koog.prompt.executor.llms.all.simpleGoogleAIExecutor
-import kotlinx.coroutines.delay
-import me.bossm0n5t3r.LOGGER
+import ai.koog.agents.mcp.metadata.McpServerInfo
+import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
+import ai.koog.prompt.executor.clients.openai.OpenAIModels
+import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import java.io.IOException
 import java.net.ConnectException
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
+import me.bossm0n5t3r.LOGGER
 
 /**
- * A class that provides browser automation capabilities using Playwright MCP (Model-Control-Protocol).
- * This class handles starting the Playwright MCP server, connecting to it, and running browser automation tasks.
+ * A class that provides browser automation capabilities using Playwright MCP
+ * (Model-Control-Protocol). This class handles starting the Playwright MCP server, connecting to
+ * it, and running browser automation tasks.
  *
- * @property googleAIStudioApiKey The API key for Google AI Studio, used for the LLM executor.
+ * @property openAIApiKey The API key for OpenAI, used for the LLM executor.
  */
 class Playwright(
-    private val googleAIStudioApiKey: String,
+    private val openAIApiKey: String,
 ) {
     companion object {
         private const val DEFAULT_MCP_PORT = 8931
@@ -26,8 +30,8 @@ class Playwright(
     }
 
     /**
-     * Runs a browser automation task using Playwright MCP.
-     * This method starts the Playwright MCP server, connects to it, and executes a predefined task.
+     * Runs a browser automation task using Playwright MCP. This method starts the Playwright MCP
+     * server, connects to it, and executes a predefined task.
      */
     suspend fun run() {
         // Start the Playwright MCP server
@@ -35,15 +39,14 @@ class Playwright(
 
         try {
             // Create the ToolRegistry with tools from the MCP server, with retries
-            val serverUrl = "http://localhost:$DEFAULT_MCP_PORT"
+            val serverUrl = "http://localhost:$DEFAULT_MCP_PORT/sse"
             val toolRegistry = createToolRegistryWithRetries(serverUrl)
 
             // Execute the browser automation task
             executeBrowserTask(toolRegistry)
-        } catch (e: Exception) {
-            // Ensure the process is terminated in case of errors
+        } finally {
+            // Ensure the process is terminated on both success and failure
             process.destroy()
-            throw e
         }
     }
 
@@ -57,13 +60,15 @@ class Playwright(
     private fun startPlaywrightMcpServer(port: Int = DEFAULT_MCP_PORT): Process {
         LOGGER.info("Starting Playwright MCP server on port $port...")
         return ProcessBuilder(
-            "npx",
-            "@playwright/mcp@latest",
-            "--port",
-            port.toString(),
-        ).start().also {
-            LOGGER.info("Playwright MCP server process started")
-        }
+                "npx",
+                "@playwright/mcp@latest",
+                "--port",
+                port.toString(),
+            )
+            .start()
+            .also {
+                LOGGER.info("Playwright MCP server process started")
+            }
     }
 
     /**
@@ -75,13 +80,16 @@ class Playwright(
         LOGGER.info("Creating AI agent for browser automation...")
         val agent =
             AIAgent(
-                promptExecutor = simpleGoogleAIExecutor(googleAIStudioApiKey),
-                llmModel = GoogleModels.Gemini2_0Flash,
+                promptExecutor = MultiLLMPromptExecutor(OpenAILLMClient(openAIApiKey)),
+                llmModel = OpenAIModels.Chat.GPT4o,
                 toolRegistry = toolRegistry,
             )
 
         LOGGER.info("Executing browser automation task...")
-        agent.run("Open a browser, navigate to jetbrains.com, accept all cookies, click AI in toolbar")
+        agent.run(
+            "Open a browser, navigate to jetbrains.com, accept all cookies, click AI in toolbar. " +
+                "You can only call tools. Use the Playwright tools to complete this task.",
+        )
         LOGGER.info("Browser automation task completed")
     }
 
@@ -105,16 +113,24 @@ class Playwright(
         for (attempt in 1..retries) {
             try {
                 val transport = McpToolRegistryProvider.defaultSseTransport(url)
-                val toolRegistry = McpToolRegistryProvider.fromTransport(transport)
+                val toolRegistry =
+                    McpToolRegistryProvider.fromTransport(
+                        transport = transport,
+                        serverInfo = McpServerInfo(url = url),
+                    )
                 LOGGER.info("Successfully connected to Playwright MCP server")
                 return toolRegistry
             } catch (e: Exception) {
                 if (isConnectException(e)) {
                     lastException = e
-                    LOGGER.warn("Connection to Playwright MCP server failed (attempt $attempt/$retries). Retrying in ${delayMillis}ms...")
-                    delay(delayMillis)
+                    LOGGER.warn(
+                        "Connection to Playwright MCP server failed (attempt $attempt/$retries). Retrying in ${delayMillis}ms...",
+                    )
+                    delay(delayMillis.milliseconds)
                 } else {
-                    LOGGER.error("Unexpected error while connecting to Playwright MCP server: ${e.message}")
+                    LOGGER.error(
+                        "Unexpected error while connecting to Playwright MCP server: ${e.message}",
+                    )
                     throw e // Re-throw exceptions that are not related to connection refusal
                 }
             }
