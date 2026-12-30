@@ -11,7 +11,7 @@ import java.io.IOException
 import java.net.ConnectException
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
-import me.bossm0n5t3r.LOGGER
+import org.slf4j.LoggerFactory
 
 /**
  * A class that provides browser automation capabilities using Playwright MCP
@@ -23,6 +23,8 @@ import me.bossm0n5t3r.LOGGER
 class Playwright(
     private val openAIApiKey: String,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     companion object {
         private const val DEFAULT_MCP_PORT = 8931
         private const val DEFAULT_CONNECTION_RETRIES = 10
@@ -58,7 +60,7 @@ class Playwright(
      * @throws IOException If the process fails to start.
      */
     private fun startPlaywrightMcpServer(port: Int = DEFAULT_MCP_PORT): Process {
-        LOGGER.info("Starting Playwright MCP server on port $port...")
+        log.info("Starting Playwright MCP server on port $port...")
         return ProcessBuilder(
                 "npx",
                 "@playwright/mcp@latest",
@@ -67,7 +69,7 @@ class Playwright(
             )
             .start()
             .also {
-                LOGGER.info("Playwright MCP server process started")
+                log.info("Playwright MCP server process started")
             }
     }
 
@@ -77,7 +79,7 @@ class Playwright(
      * @param toolRegistry The tool registry containing the Playwright MCP tools.
      */
     private suspend fun executeBrowserTask(toolRegistry: ToolRegistry) {
-        LOGGER.info("Creating AI agent for browser automation...")
+        log.info("Creating AI agent for browser automation...")
         val agent =
             AIAgent(
                 promptExecutor = MultiLLMPromptExecutor(OpenAILLMClient(openAIApiKey)),
@@ -85,12 +87,12 @@ class Playwright(
                 toolRegistry = toolRegistry,
             )
 
-        LOGGER.info("Executing browser automation task...")
+        log.info("Executing browser automation task...")
         agent.run(
             "Open a browser, navigate to jetbrains.com, accept all cookies, click AI in toolbar. " +
                 "You can only call tools. Use the Playwright tools to complete this task.",
         )
-        LOGGER.info("Browser automation task completed")
+        log.info("Browser automation task completed")
     }
 
     /**
@@ -107,7 +109,7 @@ class Playwright(
         retries: Int = DEFAULT_CONNECTION_RETRIES,
         delayMillis: Long = DEFAULT_RETRY_DELAY_MS,
     ): ToolRegistry {
-        LOGGER.info("Attempting to connect to Playwright MCP server at $url...")
+        log.info("Attempting to connect to Playwright MCP server at $url...")
         var lastException: Exception? = null
 
         for (attempt in 1..retries) {
@@ -118,17 +120,17 @@ class Playwright(
                         transport = transport,
                         serverInfo = McpServerInfo(url = url),
                     )
-                LOGGER.info("Successfully connected to Playwright MCP server")
+                log.info("Successfully connected to Playwright MCP server")
                 return toolRegistry
             } catch (e: Exception) {
                 if (isConnectException(e)) {
                     lastException = e
-                    LOGGER.warn(
+                    log.warn(
                         "Connection to Playwright MCP server failed (attempt $attempt/$retries). Retrying in ${delayMillis}ms...",
                     )
                     delay(delayMillis.milliseconds)
                 } else {
-                    LOGGER.error(
+                    log.error(
                         "Unexpected error while connecting to Playwright MCP server: ${e.message}",
                     )
                     throw e // Re-throw exceptions that are not related to connection refusal

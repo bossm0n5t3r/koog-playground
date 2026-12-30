@@ -6,14 +6,14 @@ import ai.koog.prompt.executor.ollama.client.OllamaClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import me.bossm0n5t3r.LOGGER
 import me.bossm0n5t3r.utils.LLModels.QWEN_3_5_0_8B
+import org.slf4j.LoggerFactory
 
 class OllamaAgentSample {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     suspend fun run() {
-        LOGGER.info(
-            "Starting OllamaAgentSample with qwen3.5:0.8b model using Ollama native API...",
-        )
+        log.info("Starting OllamaAgentSample with qwen3.5:0.8b model using Ollama native API...")
 
         val agent =
             AIAgent(
@@ -39,7 +39,7 @@ class OllamaAgentSample {
                 if (e is CancellationException) {
                     currentCoroutineContext().ensureActive()
                 }
-                LOGGER.error("Ollama 에이전트 실행 중 오류 발생: ${e.message}")
+                log.error("Ollama 에이전트 실행 중 오류 발생: ${e.message}")
                 println("오류가 발생했습니다. Ollama가 로컬에서 실행 중인지, qwen3.5:0.8b 모델이 다운로드되어 있는지 확인해주세요.")
                 break
             }

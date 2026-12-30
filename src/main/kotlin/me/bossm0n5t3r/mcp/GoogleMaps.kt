@@ -9,12 +9,14 @@ import ai.koog.prompt.executor.clients.openai.OpenAIModels
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import me.bossm0n5t3r.LOGGER
+import org.slf4j.LoggerFactory
 
 class GoogleMaps(
     private val openAIApiToken: String,
     private val googleMapsApiKey: String,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     suspend fun run() {
         // Start the Docker container with the Google Maps MCP server
         val process =
@@ -44,6 +46,6 @@ class GoogleMaps(
                 llmModel = OpenAIModels.Chat.GPT4o,
                 toolRegistry = toolRegistry,
             )
-        LOGGER.info(agent.run("Get elevation of the Jetbrains Office in Munich, Germany?"))
+        log.info(agent.run("Get elevation of the Jetbrains Office in Munich, Germany?"))
     }
 }

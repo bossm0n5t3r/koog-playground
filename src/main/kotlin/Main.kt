@@ -1,4 +1,3 @@
-import me.bossm0n5t3r.LOGGER
 import me.bossm0n5t3r.agent.AIAgentSample
 import me.bossm0n5t3r.agent.OllamaAgentSample
 import me.bossm0n5t3r.api.PromptApi
@@ -10,12 +9,15 @@ import me.bossm0n5t3r.strategies.StructuredDataProcessing
 import me.bossm0n5t3r.tools.AgentWithWeatherToolSet
 import org.koin.core.context.startKoin
 import org.koin.java.KoinJavaComponent.inject
+import org.slf4j.LoggerFactory
 
 suspend fun main() = Application.run()
 
 object Application {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     suspend fun run() {
-        LOGGER.info("Hello, Kotlin!")
+        log.info("Hello, Kotlin!")
 
         // Start Koin
         startKoin {
@@ -70,33 +72,33 @@ object Application {
             )
 
         while (true) {
-            LOGGER.info("Please select the example to run:")
+            log.info("Please select the example to run:")
             val exampleKeys = examples.keys.toList()
             exampleKeys.forEachIndexed { index, name ->
-                LOGGER.info("${index + 1}. $name")
+                log.info("${index + 1}. $name")
             }
-            LOGGER.info("0. Exit")
+            log.info("0. Exit")
 
             print("Enter your choice: ")
             when (val choice = readlnOrNull()?.toIntOrNull()) {
                 null -> {
-                    LOGGER.info("Invalid input. Please enter a number.")
+                    log.info("Invalid input. Please enter a number.")
                 }
 
                 in 1..exampleKeys.size -> {
                     val selectedKey = exampleKeys[choice - 1]
-                    LOGGER.info("\n--- Running $selectedKey ---")
+                    log.info("\n--- Running $selectedKey ---")
                     examples[selectedKey]?.invoke()
-                    LOGGER.info("--- $selectedKey finished ---\n")
+                    log.info("--- $selectedKey finished ---\n")
                 }
 
                 0 -> {
-                    LOGGER.info("Exiting.")
+                    log.info("Exiting.")
                     return // main 함수 종료
                 }
 
                 else -> {
-                    LOGGER.info("Invalid choice. Please try again.")
+                    log.info("Invalid choice. Please try again.")
                 }
             }
         }
