@@ -1,6 +1,6 @@
 # Koog Playground
 
-![Kotlin Koog](https://img.shields.io/badge/Kotlin%20Koog%20v0.6.0-7F52FF?style=for-the-badge&logo=Kotlin&logoColor=white)
+![Kotlin Koog](https://img.shields.io/badge/Kotlin%20Koog%20v1.5.0-7F52FF?style=for-the-badge&logo=Kotlin&logoColor=white)
 
 This repository contains examples and utilities for working with
 the [Koog AI agent framework](https://github.com/JetBrains/koog).
@@ -30,8 +30,10 @@ Koog Playground demonstrates various capabilities of the Koog framework for buil
 ├── src
 │   ├── main/kotlin
 │   │   └── me/bossm0n5t3r/koog
-│   │       ├── Main.kt           # Main entry point with interactive menu
+│   │       ├── Main.kt           # Interactive menu entry point
+│   │       ├── Example.kt        # Example interface & @ExampleInfo annotation
 │   │       ├── QuickstartExample.kt
+│   │       ├── a2a/              # Agent-to-Agent examples
 │   │       ├── agent/            # Agent implementations
 │   │       ├── api/              # LLM API examples
 │   │       ├── di/               # Koin dependency injection
@@ -91,19 +93,35 @@ The project provides an interactive menu to explore different examples:
 ./gradlew run
 ```
 
-Alternatively, you can run specific examples if they have a `main` function (e.g., `QuickstartExample.kt`).
+Examples that are not part of the menu can be run from your IDE via their own `main` function (e.g.,
+`QuickstartExample.kt`).
 
 ## Available Examples
 
-When running the application, you can choose from:
+Each example implements the `Example` interface (`suspend fun run()`) and declares its menu title with
+`@ExampleInfo("...")`.
 
-1. **PromptApi**: High-level prompt API usage.
-2. **SingleApi**: Direct LLM API calls.
-3. **AIAgent**: Core agent functionality.
-4. **AgentWithWeatherToolSet**: Agent using external tools.
-5. **StructuredDataProcessing**: Extracting structured info using AI.
-6. **Google Maps**: MCP integration for location data.
-7. **Playwright**: MCP integration for browser automation.
+Examples are registered in Koin (`appModule`) via `bind Example::class` and are instantiated lazily only when selected
+from the menu.
+
+When running the application, you can choose from (menu is sorted alphabetically):
+
+1. **AIAgent**: Core agent functionality with a custom strategy and calculator tool.
+2. **AgentWithWeatherToolSet**: Agent using external weather tools.
+3. **Google Maps**: MCP integration for location data.
+4. **OllamaAgent (qwen3.5:0.8b)**: Interactive local chat agent using Ollama.
+   1. Start the local Ollama server with `ollama serve` if it is not already running.
+   2. In another terminal, run `ollama pull qwen3.5:0.8b` to download the model before selecting the example.
+5. **Playwright**: MCP integration for browser automation.
+6. **PromptApi**: High-level prompt API usage (OpenAI & Google AI Studio).
+7. **SingleApi**: Direct LLM API calls and tool configuration.
+8. **StructuredDataProcessing**: Extracting structured info using AI.
+
+### Adding a New Example
+
+1. Implement `Example` and annotate the class with `@ExampleInfo("Display Name")`.
+2. Register it in `appModule` with `factory { ... } bind Example::class`.
+3. Add `lazyExample<YourExample>(koin)` to the menu map in `Main.kt`.
 
 ### Tracing with Langfuse
 
@@ -122,8 +140,8 @@ To try the Langfuse tracing example:
 - `./setup-env.sh`: Create or update the `.env` file interactively.
 - `./gradlew run`: Start the interactive menu.
 - `./gradlew test`: Run all tests.
-- `./gradlew ktlintCheck`: Check code style.
-- `./gradlew ktlintFormat`: Auto-format code.
+- `./gradlew ktfmtCheck`: Check code style.
+- `./gradlew ktfmtFormat`: Auto-format code.
 
 ## Testing
 
