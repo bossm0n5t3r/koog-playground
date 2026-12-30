@@ -29,18 +29,18 @@ Koog Playground demonstrates various capabilities of the Koog framework for buil
 ├── gradle/libs.versions.toml # Dependency and version management
 ├── src
 │   ├── main/kotlin
-│   │   ├── Main.kt           # Main entry point with interactive menu
-│   │   ├── QuickstartExample.kt
-│   │   └── me/bossm0n5t3r
-│   │       ├── agent/        # Agent implementations
-│   │       ├── api/          # LLM API examples
-│   │       ├── di/           # Koin dependency injection
-│   │       ├── mcp/          # Model Context Protocol tools
-│   │       ├── opentelemetry/# Tracing and observability
-│   │       ├── strategies/   # AI interaction strategies
-│   │       ├── tools/        # Agent tool sets
-│   │       └── utils/        # General utilities
-│   └── test/kotlin           # Unit tests
+│   │   └── me/bossm0n5t3r/koog
+│   │       ├── Main.kt           # Main entry point with interactive menu
+│   │       ├── QuickstartExample.kt
+│   │       ├── agent/            # Agent implementations
+│   │       ├── api/              # LLM API examples
+│   │       ├── di/               # Koin dependency injection
+│   │       ├── mcp/              # Model Context Protocol tools
+│   │       ├── opentelemetry/    # Tracing and observability
+│   │       ├── strategies/       # AI interaction strategies
+│   │       ├── tools/            # Agent tool sets
+│   │       └── utils/            # General utilities
+│   └── test/kotlin               # Unit tests
 └── LICENSE
 ```
 
@@ -109,7 +109,7 @@ When running the application, you can choose from:
 
 To try the Langfuse tracing example:
 
-1. Navigate to `src/main/kotlin/me/bossm0n5t3r/opentelemetry/langfuse/`.
+1. Navigate to `src/main/kotlin/me/bossm0n5t3r/koog/opentelemetry/langfuse/`.
 2. Start Langfuse using Docker:
    ```bash
    docker-compose up -d

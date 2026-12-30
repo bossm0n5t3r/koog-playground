@@ -5,12 +5,12 @@ plugins {
     application
 }
 
-group = "me.bossm0n5t3r"
+group = "me.bossm0n5t3r.koog"
 
 version = "1.0-SNAPSHOT"
 
 application {
-    mainClass.set("MainKt")
+    mainClass.set("me.bossm0n5t3r.koog.MainKt")
 }
 
 tasks.named<JavaExec>("run") {
