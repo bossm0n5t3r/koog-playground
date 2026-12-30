@@ -9,15 +9,18 @@ import ai.koog.prompt.executor.clients.openai.OpenAIModels
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.bossm0n5t3r.koog.Example
+import me.bossm0n5t3r.koog.ExampleInfo
 import org.slf4j.LoggerFactory
 
+@ExampleInfo("Google Maps")
 class GoogleMaps(
     private val openAIApiToken: String,
     private val googleMapsApiKey: String,
-) {
+) : Example {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    suspend fun run() {
+    override suspend fun run() {
         // Start the Docker container with the Google Maps MCP server
         val process =
             withContext(Dispatchers.IO) {

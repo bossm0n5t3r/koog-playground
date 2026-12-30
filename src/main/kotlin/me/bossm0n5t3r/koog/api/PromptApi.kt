@@ -8,13 +8,16 @@ import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.prompt.params.LLMParams
+import me.bossm0n5t3r.koog.Example
+import me.bossm0n5t3r.koog.ExampleInfo
 import me.bossm0n5t3r.koog.utils.executeWithTitle
 
+@ExampleInfo("PromptApi")
 class PromptApi(
     private val openAIApiKey: String,
     private val openAILLMClient: OpenAILLMClient,
     private val googleAIStudioLLMClient: GoogleLLMClient,
-) {
+) : Example {
     fun createPrompt(): Prompt =
         prompt("prompt_name", LLMParams()) {
             // Add a system message to set the context
@@ -58,7 +61,7 @@ class PromptApi(
         prompt: Prompt,
     ) = googleLLMClient.execute(prompt, GoogleModels.Gemini2_5Flash)
 
-    suspend fun run() {
+    override suspend fun run() {
         val prompt = createPrompt()
 
         // OpenAI

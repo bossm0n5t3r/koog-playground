@@ -6,13 +6,16 @@ import ai.koog.prompt.executor.ollama.client.OllamaClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import me.bossm0n5t3r.koog.Example
+import me.bossm0n5t3r.koog.ExampleInfo
 import me.bossm0n5t3r.koog.utils.LLModels.QWEN_3_5_0_8B
 import org.slf4j.LoggerFactory
 
-class OllamaAgentSample {
+@ExampleInfo("OllamaAgent (qwen3.5:0.8b)")
+class OllamaAgentSample : Example {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    suspend fun run() {
+    override suspend fun run() {
         log.info("Starting OllamaAgentSample with qwen3.5:0.8b model using Ollama native API...")
 
         val agent =

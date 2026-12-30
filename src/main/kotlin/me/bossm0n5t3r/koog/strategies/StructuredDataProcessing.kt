@@ -12,16 +12,18 @@ import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.prompt.message.Message
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import me.bossm0n5t3r.koog.Example
+import me.bossm0n5t3r.koog.ExampleInfo
 import me.bossm0n5t3r.koog.utils.executeWithTitle
 
+@ExampleInfo("StructuredDataProcessing")
 class StructuredDataProcessing(
     private val openAIApiKey: String,
-) {
+) : Example {
     @Serializable
     @SerialName("SimpleWeatherForecast")
     @LLMDescription("Simple weather forecast for a location")
@@ -39,7 +41,7 @@ class StructuredDataProcessing(
         @property:LLMDescription("Weather forecasts") val forecasts: List<SimpleWeatherForecast>,
     )
 
-    fun main(): Unit = runBlocking {
+    override suspend fun run() {
         // Create sample forecasts
         val exampleForecasts =
             listOf(

@@ -5,12 +5,14 @@ import ai.koog.agents.core.tools.ToolRegistry
 import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
-import kotlinx.coroutines.runBlocking
+import me.bossm0n5t3r.koog.Example
+import me.bossm0n5t3r.koog.ExampleInfo
 
+@ExampleInfo("AgentWithWeatherToolSet")
 class AgentWithWeatherToolSet(
     private val openAIApiKey: String,
-) {
-    fun run() = runBlocking {
+) : Example {
+    override suspend fun run() {
         // Create your tool set
         val weatherTools = WeatherToolSet()
 

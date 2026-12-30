@@ -11,6 +11,8 @@ import java.io.IOException
 import java.net.ConnectException
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import me.bossm0n5t3r.koog.Example
+import me.bossm0n5t3r.koog.ExampleInfo
 import org.slf4j.LoggerFactory
 
 /**
@@ -20,9 +22,10 @@ import org.slf4j.LoggerFactory
  *
  * @property openAIApiKey The API key for OpenAI, used for the LLM executor.
  */
+@ExampleInfo("Playwright")
 class Playwright(
     private val openAIApiKey: String,
-) {
+) : Example {
     private val log = LoggerFactory.getLogger(javaClass)
 
     companion object {
@@ -35,7 +38,7 @@ class Playwright(
      * Runs a browser automation task using Playwright MCP. This method starts the Playwright MCP
      * server, connects to it, and executes a predefined task.
      */
-    suspend fun run() {
+    override suspend fun run() {
         // Start the Playwright MCP server
         val process = startPlaywrightMcpServer()
 

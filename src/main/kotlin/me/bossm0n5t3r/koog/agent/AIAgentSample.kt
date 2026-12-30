@@ -20,10 +20,13 @@ import ai.koog.prompt.executor.clients.openai.OpenAIModels
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.serialization.typeToken
 import kotlinx.serialization.Serializable
+import me.bossm0n5t3r.koog.Example
+import me.bossm0n5t3r.koog.ExampleInfo
 
+@ExampleInfo("AIAgent")
 class AIAgentSample(
     openAIApiKey: String,
-) {
+) : Example {
     // Use the OpenAI executor with an API key from an environment variable
     val promptExecutor = MultiLLMPromptExecutor(OpenAILLMClient(openAIApiKey))
 
@@ -122,7 +125,7 @@ class AIAgentSample(
             },
         )
 
-    suspend fun main() {
+    override suspend fun run() {
         println("Enter two numbers to add (e.g., 'add 5 and 7' or '5 + 7'):")
 
         val userInput = readlnOrNull() ?: ""
